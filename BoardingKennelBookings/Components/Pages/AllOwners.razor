@@ -6,11 +6,15 @@
 
 @rendermode InteractiveServer
 @inject OwnerService OwnerService
+@inject DogService DogService
 
 @code {
     private List<Owner> Owners = new();
     private bool noResults = false;
     List<Owner> defaultList = new();
+    private Owner selectedOwner = new();
+    private List<Dog> selectedOwnerDogs = new();
+    private bool callPopup = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -50,6 +54,14 @@
             Owners = allResults.OrderBy(owner => owner.FirstName).ToList();
             noResults = false;
         }
+    }
+
+    private async Task HandleOwnerEdit(Owner owner)
+    {
+        selectedOwner = owner;
+        callPopup = true;
+        selectedOwnerDogs = await DogService.GetOwnerDogsAsync(owner.OwnerID);
+        selectedOwnerDogs.OrderBy(dog => dog.DogName).ToList();
     }
 }
 
@@ -93,6 +105,11 @@
                         <th>Name</th>
                         <th>Email</th>
                         <th>Contact number</th>
+                        <th>Address line 1</th>
+                        <th>Address line 2</th>
+                        <th>Town / City</th>
+                        <th>Postcode</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -102,6 +119,13 @@
                             <td class="bk-cell-dog">@owner.FirstName @owner.LastName</td>
                             <td class="bk-cell-owner">@owner.Email</td>
                             <td class="bk-cell-date">@owner.ContactNumber</td>
+                            <td class="bk-cell-owner">@owner.AddressLine1</td>
+                            <td class="bk-cell-owner">@owner.AddressLine2</td>
+                            <td class="bk-cell-owner">@owner.TownCity</td>
+                            <td class="bk-cell-owner">@owner.Postcode</td>
+                            <td class="bk-cell-actions">
+                                <button type="button" class="bk-edit" @onclick="() => HandleOwnerEdit(owner)">Edit</button>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -117,3 +141,8 @@
     }
 
 </div>
+
+@if (callPopup)
+{
+        
+}
