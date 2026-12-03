@@ -22,6 +22,27 @@ namespace BoardingKennelBookings.Components.Services
             return Owner;
         }
 
+        public async Task<Owner?> UpdateOwnerAsync(Owner updated)
+        {
+            var existing = await _context.Owners.FirstOrDefaultAsync(x => x.OwnerID == updated.OwnerID);
+            if (existing == null)
+            {
+                return null;
+            }
+
+            existing.FirstName = updated.FirstName;
+            existing.LastName = updated.LastName;
+            existing.Email = updated.Email;
+            existing.ContactNumber = updated.ContactNumber;
+            existing.AddressLine1 = updated.AddressLine1;
+            existing.AddressLine2 = updated.AddressLine2;
+            existing.TownCity = updated.TownCity;
+            existing.Postcode = updated.Postcode;
+
+            await _context.SaveChangesAsync();
+            return existing;
+        }
+
         public async Task<List<Owner>> GetAllOwnersAsync()
         {
             return await _context.Owners

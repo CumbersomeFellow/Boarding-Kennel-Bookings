@@ -3,6 +3,7 @@
 @using BoardingKennelBookings.Components.Services
 @using BoardingKennelBookings.Components.Models
 @using BoardingKennelBookings.Components.Helpers
+@using BoardingKennelBookings.Components.Shared
 
 @rendermode InteractiveServer
 @inject OwnerService OwnerService
@@ -13,6 +14,7 @@
     private bool noResults = false;
     List<Owner> defaultList = new();
     private Owner selectedOwner = new();
+    private Owner editedOwner = new();
     private List<Dog> selectedOwnerDogs = new();
     private bool callPopup = false;
 
@@ -56,12 +58,33 @@
         }
     }
 
+    private async Task HandleOwnerSave()
+    {
+        var saved = await OwnerService.UpdateOwnerAsync(editedOwner);
+        if (saved != null)
+        {
+            // The service updates the tracked entity, which is the same instance in the list.
+            Owners = Owners.OrderBy(owner => owner.FirstName).ToList();
+        }
+        callPopup = false;
+    }
+
+    private void HandleOwnerCancel()
+    {
+        callPopup = false;
+    }
+
     private async Task HandleOwnerEdit(Owner owner)
     {
         selectedOwner = owner;
+        editedOwner = new Owner(owner.FirstName, owner.LastName, owner.Email, owner.ContactNumber,
+            owner.AddressLine1, owner.AddressLine2, owner.TownCity, owner.Postcode)
+        {
+            OwnerID = owner.OwnerID
+        };
         callPopup = true;
         selectedOwnerDogs = await DogService.GetOwnerDogsAsync(owner.OwnerID);
-        selectedOwnerDogs.OrderBy(dog => dog.DogName).ToList();
+        selectedOwnerDogs = selectedOwnerDogs.OrderBy(dog => dog.DogName).ToList();
     }
 }
 
@@ -144,5 +167,101 @@
 
 @if (callPopup)
 {
-        
+    <Popup>
+        <EditForm Model="editedOwner" OnValidSubmit="HandleOwnerSave" FormName="EditOwnerForm" @key="selectedOwner.OwnerID">
+            <div class="booking-form">
+
+                <div class="booking-form-header">
+                    <p>Edit the owner's details below.</p>
+                </div>
+
+                <div class="booking-form-fields">
+                    <div class="booking-form-field">
+                        <label for="editOwnerFirstName">First name</label>
+                        <InputText id="editOwnerFirstName" class="booking-form-input" @bind-Value="editedOwner.FirstName" />
+                    </div>
+
+                    <div class="booking-form-field">
+                        <label for="editOwnerLastName">Last name</label>
+                        <InputText id="editOwnerLastName" class="booking-form-input" @bind-Value="editedOwner.LastName" />
+                    </div>
+                </div>
+
+                <div class="booking-form-fields">
+                    <div class="booking-form-field">
+                        <label for="editOwnerEmail">Email</label>
+                        <InputText id="editOwnerEmail" class="booking-form-input" @bind-Value="editedOwner.Email" />
+                    </div>
+
+                    <div class="booking-form-field">
+                        <label for="editOwnerContactNumber">Contact number</label>
+                        <InputText id="editOwnerContactNumber" class="booking-form-input" @bind-Value="editedOwner.ContactNumber" />
+                    </div>
+                </div>
+
+                <div class="booking-form-fields">
+                    <div class="booking-form-field">
+                        <label for="editOwnerAddressLine1">Address line 1</label>
+                        <InputText id="editOwnerAddressLine1" class="booking-form-input" @bind-Value="editedOwner.AddressLine1" />
+                    </div>
+
+                    <div class="booking-form-field">
+                        <label for="editOwnerAddressLine2">Address line 2</label>
+                        <InputText id="editOwnerAddressLine2" class="booking-form-input" @bind-Value="editedOwner.AddressLine2" />
+                    </div>
+                </div>
+
+                <div class="booking-form-fields">
+                    <div class="booking-form-field">
+                        <label for="editOwnerTownCity">Town / City</label>
+                        <InputText id="editOwnerTownCity" class="booking-form-input" @bind-Value="editedOwner.TownCity" />
+                    </div>
+
+                    <div class="booking-form-field">
+                        <label for="editOwnerPostcode">Postcode</label>
+                        <InputText id="editOwnerPostcode" class="booking-form-input" @bind-Value="editedOwner.Postcode" />
+                    </div>
+                </div>
+
+                <div class="booking-form-kennel-section">
+                    <div class="booking-form-kennel-header">
+                        <h3>Dogs</h3>
+                    </div>
+
+                    @if (selectedOwnerDogs.Count == 0)
+                    {
+                        <p class="booking-form-kennel-empty">This owner has no dogs registered.</p>
+                    }
+                    else
+                    {
+                        <div class="bk-table-wrap">
+                            <table class="bk-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Breed</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var dog in selectedOwnerDogs)
+                                    {
+                                        <tr @key="dog.ID">
+                                            <td class="bk-cell-dog">@dog.DogName</td>
+                                            <td class="bk-cell-owner">@dog.Breed</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+
+                <div class="booking-form-actions final">
+                    <button type="button" class="booking-form-button" @onclick="HandleOwnerCancel">Cancel</button>
+                    <button type="submit" class="booking-form-button booking-form-button-primary">Save changes</button>
+                </div>
+
+            </div>
+        </EditForm>
+    </Popup>
 }
