@@ -41,6 +41,20 @@ namespace BoardingKennelBookings.Components.Services
                 .ToListAsync();
         }
 
+        public async Task<Dog?> UpdateDog(Dog updatedDog)
+        {
+            var existingDog = await _context.Dogs.FirstOrDefaultAsync(x => x.ID == updatedDog.ID);
+            if (existingDog == null)
+            {
+                return null;
+            }
+
+            existingDog.DogName = updatedDog.DogName;
+            existingDog.Breed = updatedDog.Breed;
+         
+            await _context.SaveChangesAsync();
+            return existingDog;
+        }
 
         public string GetNameFromDog(Dog dog)
         {

@@ -1,6 +1,7 @@
 ﻿@using BoardingKennelBookings.Components.Services
 @using BoardingKennelBookings.Components.Models
 @using BoardingKennelBookings.Components.Helpers
+@using BoardingKennelBookings.Components.Shared
 
 @page "/allDogs"
 @rendermode InteractiveServer
@@ -11,9 +12,11 @@
     private List<Dog> dogs = new();
     private string searchDogNameText = "";
     private List<Dog> defaultList = new();
+    private Dog selectedDog = new();
+    private Dog editedDog = new();
     private bool noResults = false;
     private List<Owner> owners = new();
-
+    private bool callPopup = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -51,6 +54,13 @@
         }
     }
 
+    private async Task HandleDogEdit(Dog dog)
+    {
+        selectedDog = dog;
+        editedDog = new Dog(dog.DogName, dog.Breed);
+
+        callPopup = true;
+    }
     protected Owner FilterOwnerForDog(Guid dogID,Guid ownerID)
     {
         return owners.First(owner => owner.OwnerID == ownerID);
@@ -58,6 +68,18 @@
         //or not - if has a owner ID attached then will find the first one
         //would need to change IF multiple owners.
     }
+
+    private async Task HandleDogSave()
+    {
+        var saved = await DogService.UpdateDog(editedDog);
+        if (saved != null)
+        {
+            // The service updates the tracked entity, which is the same instance in the list.
+            dogs = dogs.OrderBy(dog => dog.DogName).ToList();
+        }
+        callPopup = false;
+    }
+
 }
 <div class="booking-history">
 
@@ -99,6 +121,7 @@
                         <th>Dog</th>
                         <th>Breed</th>
                         <th>Owner</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -110,6 +133,9 @@
                             <td class="bk-cell-dog">@dog.DogName</td>
                             <td class="bk-cell-date">@dog.Breed</td>
                             <td class="bk-cell-owner">@owner.FirstName @owner.LastName</td>
+                            <td class="bk-cell-actions">
+                                <button type="button" class="bk-edit" @onclick="() => HandleDogEdit(dog)">Edit</button>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -123,5 +149,12 @@
             <span class="bk-table-count">@dogs.Count @(dogs.Count == 1 ? "record" : "records")</span>
         </div>
     }
-
+    
+@if (callPopup)
+{
+    <Popup>
+        <EditForm Model="editedDog" OnValidSubmit="HandleDogSave" FormName="EditDogForm" @key="selectedDog.ID">
+        </EditForm>
+    </Popup>        
+}
 </div>
