@@ -51,6 +51,7 @@ namespace BoardingKennelBookings.Components.Services
 
             existingDog.DogName = updatedDog.DogName;
             existingDog.Breed = updatedDog.Breed;
+            existingDog.OwnerID = updatedDog.OwnerID;
          
             await _context.SaveChangesAsync();
             return existingDog;

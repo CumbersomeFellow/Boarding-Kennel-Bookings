@@ -13,10 +13,11 @@
 
         public Owner Owner { get; set; }
 
-        public Dog(string DogName, string Breed) {
+        public Dog( string DogName, string Breed, Guid OwnerID) {
+            this.ID = Guid.NewGuid();
             this.DogName = DogName;
             this.Breed = Breed;
-            
+            this.OwnerID = OwnerID;
         }   
 
         public Dog() { }
