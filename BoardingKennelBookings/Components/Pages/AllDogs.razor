@@ -64,14 +64,9 @@
     private async Task HandleDogEdit(Dog dog)
     {
         selectedDog = dog;
-        editedDog = new Dog(dog.DogName, dog.Breed, dog.OwnerID) { ID = dog.ID};
-
-
-
+        //editedDog = new Dog(dog.DogName, dog.Breed, dog.OwnerID) { ID = dog.ID};
         callPopup = true;
         selectedOwnerId = selectedDog.OwnerID;
-
-
     }
     protected Owner FilterOwnerForDog(Guid dogID,Guid ownerID)
     {
@@ -137,6 +132,12 @@
                     <tr>
                         <th>Dog</th>
                         <th>Breed</th>
+                        <th>Vaciantion Certificate</th>
+                        <th>Medical Notes</th>
+                        <th>Food</th>
+                        <th>Notes</th>
+                        <th>Age</th>
+                        <th>Is Neutered</th>
                         <th>Owner</th>
                         <th></th>
                     </tr>
@@ -149,6 +150,12 @@
                         <tr @key="dog.ID">
                             <td class="bk-cell-dog">@dog.DogName</td>
                             <td class="bk-cell-date">@dog.Breed</td>
+                            <td class="bk-cell-date">@dog.VacinationCertificateImage</td>
+                            <td class="bk-cell-date">@dog.MedicalNotes</td>
+                            <td class="bk-cell-date">@dog.Food</td>
+                            <td class="bk-cell-date">@dog.Notes</td>
+                            <td class="bk-cell-date">@dog.Age</td>
+                            <td class="bk-cell-date">@dog.IsNeutered </td>
                             <td class="bk-cell-owner">@owner.FirstName @owner.LastName</td>
                             <td class="bk-cell-actions">
                                 <button type="button" class="bk-edit" @onclick="() => HandleDogEdit(dog)">Edit</button>

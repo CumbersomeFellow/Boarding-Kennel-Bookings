@@ -9,15 +9,31 @@
 
         public string? VacinationCertificateImage { get; set; }
 
+        public string? MedicalNotes { get; set; }
+
+        public string? Food {  get; set; }
+
+        public string? Notes { get; set; }
+
+        public int? Age { get; set; }
+
+        public bool IsNeutered { get; set; }
+
         public Guid OwnerID { get; set; }
 
         public Owner Owner { get; set; }
 
-        public Dog( string DogName, string Breed, Guid OwnerID) {
+
+        public Dog( string DogName, string Breed, Guid OwnerID, string VacinationCertificateImage, string MedicalNotes, string Food, string Notes, int Age, bool IsNeutered) {
             this.ID = Guid.NewGuid();
             this.DogName = DogName;
             this.Breed = Breed;
             this.OwnerID = OwnerID;
+            this.VacinationCertificateImage = VacinationCertificateImage;
+            this.MedicalNotes = MedicalNotes;
+            this.Notes = Notes;
+            this.Age = Age;
+            this.IsNeutered = IsNeutered;
         }   
 
         public Dog() { }
