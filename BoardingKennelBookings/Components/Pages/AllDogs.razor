@@ -16,7 +16,7 @@
     private Dog editedDog = new();
     private bool noResults = false;
     private List<Owner> owners = new();
-    private Guid selectedOwnerId;
+    private Guid selectedOwnerId; 
     private Guid editedOwnerId;
     private bool callPopup = false;
     private bool dogEdited = false;
@@ -64,7 +64,7 @@
     private async Task HandleDogEdit(Dog dog)
     {
         selectedDog = dog;
-        //editedDog = new Dog(dog.DogName, dog.Breed, dog.OwnerID) { ID = dog.ID};
+        editedDog = new Dog(dog.DogName, dog.Breed, dog.OwnerID, dog.VacinationCertificateImage, dog.MedicalNotes, dog.Notes, dog.Age, dog.IsNeutered, dog.Food) { ID = dog.ID };
         callPopup = true;
         selectedOwnerId = selectedDog.OwnerID;
     }
@@ -178,7 +178,7 @@
 </div>
 @if (callPopup)
 {
-    <Popup>
+    @* <Popup>
         <EditForm Model="editedDog" OnValidSubmit="HandleDogSave" FormName="EditDogForm" @key="selectedDog.ID">
             <div class="booking-form">
        
@@ -229,5 +229,9 @@
                 </div>
             </div>
         </EditForm>
+    </Popup> *@
+
+    <Popup>
+        <DogFormComponent Dog="editedDog" selectedOwnerId="editedDog.OwnerID" Owners="owners" IsEdit="true"></DogFormComponent>
     </Popup>
 }

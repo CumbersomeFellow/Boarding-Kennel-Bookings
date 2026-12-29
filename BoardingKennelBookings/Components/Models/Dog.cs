@@ -24,7 +24,7 @@
         public Owner Owner { get; set; }
 
 
-        public Dog( string DogName, string Breed, Guid OwnerID, string VacinationCertificateImage, string MedicalNotes, string Food, string Notes, int Age, bool IsNeutered) {
+        public Dog( string DogName, string Breed, Guid OwnerID, string VacinationCertificateImage, string? MedicalNotes,  string? Notes, int? Age, bool IsNeutered, string Food) {
             this.ID = Guid.NewGuid();
             this.DogName = DogName;
             this.Breed = Breed;
@@ -34,6 +34,7 @@
             this.Notes = Notes;
             this.Age = Age;
             this.IsNeutered = IsNeutered;
+            this.Food = Food;
         }   
 
         public Dog() { }
