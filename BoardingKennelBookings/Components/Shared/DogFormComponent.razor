@@ -5,6 +5,7 @@
 @rendermode InteractiveServer
 @inject OwnerService OwnerService
 @inject DogService DogService
+@inject ImageService ImageService
 
 @code {
     [Parameter]
@@ -19,18 +20,30 @@
 
     private async Task HandleDogSave()
     {
+        if (selectedFile != null)
+        {
+            Dog.VacinationCertificateImage = await ImageService.SaveImage(selectedFile);
+        }
+
+        Dog.OwnerID = selectedOwnerId;
 
         if (IsEdit)
         {
-            Console.WriteLine($"{Dog.Age}{Dog.DogName}{Dog.MedicalNotes}{Dog.Notes}");
-            Dog.OwnerID = selectedOwnerId;
-            await DogService.UpdateDog(Dog);
-            completedForm = true;
+            await DogService.UpdateDog(Dog);         
         }
         else
         {
-            
+            await DogService.CreateDogAsync(Dog);
         }
+     
+        completedForm = true;
+    }
+
+    private IBrowserFile? selectedFile;
+
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
     }
 }
 <div class="booking-form-wrapper @(completedForm != false ? "booking-form-wrapper-locked" : "")">
@@ -55,7 +68,9 @@
         <div class="booking-form-fields">
             <div class="booking-form-field">
                 <label for="DogName">Vacination Certificate</label>
-                <InputText id="VacinationCertificateImage" class="booking-form-input" @bind-Value="Dog.VacinationCertificateImage" />
+                <InputFile OnChange="HandleFileSelected" accept="image/png,image/jpeg" />
+                
+                
             </div>
             <div class="booking-form-field">
                 <label for="editDogBreed">Medical Notes</label>

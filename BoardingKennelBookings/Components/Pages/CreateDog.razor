@@ -2,11 +2,40 @@
 
 @using BoardingKennelBookings.Components.Services
 @using BoardingKennelBookings.Components.Models
+@using BoardingKennelBookings.Components.Shared
 
 @rendermode InteractiveServer
 @inject OwnerService OwnerService
 @inject DogService DogService
 
+@code {
+    private Dog newDog = new();
+    private Dog? createdDog;
+    private Guid selectedOwnerId;
+    private Owner selectedOwner = new();
+    private List<Owner> Owners = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        Owners = await OwnerService.GetAllOwnersAsync();
+    }
+
+    private async Task HandleSubmit()
+    {
+        //filter owners with id to give owner to the dog
+        selectedOwner = await OwnerService.FindOwnerByID(selectedOwnerId);
+
+        if (selectedOwner != null)
+        {
+            newDog.OwnerID = selectedOwner.OwnerID;
+            newDog.Owner = selectedOwner;
+        }
+
+        createdDog = await DogService.CreateDogAsync(newDog);
+    }
+}
+@* 
 <EditForm Model="newDog" OnValidSubmit="HandleSubmit" FormName="CreateDogForm">
     <div class="booking-form">
 
@@ -53,39 +82,10 @@
         </div>
 
     </div>
-</EditForm>
-
-@code {
-    private List<Owner> Owners = new();
-
-    protected override async Task OnInitializedAsync()
-    {
-        Owners = await OwnerService.GetAllOwnersAsync();
-    }
-}
+</EditForm> *@
+<DogFormComponent Dog="newDog" Owners="Owners" IsEdit="false"></DogFormComponent>
 
 
-@code {
-    private Dog newDog = new();
-    private Dog? createdDog;
-    private Guid selectedOwnerId;
-    private Owner selectedOwner = new();
-
-
-    private async Task HandleSubmit()
-    {
-        //filter owners with id to give owner to the dog
-        selectedOwner = await OwnerService.FindOwnerByID(selectedOwnerId);
-
-        if (selectedOwner != null)
-        {
-            newDog.OwnerID = selectedOwner.OwnerID;   
-            newDog.Owner = selectedOwner;
-        }
-
-        createdDog = await DogService.CreateDogAsync(newDog);
-    }
-}
 @if (createdDog != null)
 {
     <div class="booking-form-kennel-section">

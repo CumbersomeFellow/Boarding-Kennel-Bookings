@@ -52,6 +52,12 @@ namespace BoardingKennelBookings.Components.Services
             existingDog.DogName = updatedDog.DogName;
             existingDog.Breed = updatedDog.Breed;
             existingDog.OwnerID = updatedDog.OwnerID;
+            existingDog.Food = updatedDog.Food;
+            existingDog.IsNeutered = updatedDog.IsNeutered;
+            existingDog.Age = updatedDog.Age;
+            existingDog.MedicalNotes = updatedDog.MedicalNotes; 
+            existingDog.VacinationCertificateImage = updatedDog.VacinationCertificateImage;
+            existingDog.Notes = updatedDog.Notes;
          
             await _context.SaveChangesAsync();
             return existingDog;
